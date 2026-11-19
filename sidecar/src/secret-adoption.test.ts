@@ -2,7 +2,7 @@
  * Secrets made before the workflow runtime bound each one to the document that owns it (6.2.3-dev.85) own nothing,
  * and the runtime hands them to no connection. The released app (v0.2.5, stack 6.2.3-dev.73) made every one of its
  * secrets that way: pipeline keys, starter keys, connections made in Workflow Studio. The engine's runtime is patched
- * (patches/@powerhousedao%2Freactor-workflow@6.2.3-dev.90.patch) to give each one, once its trigger registry is seeded,
+ * (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.1.patch) to give each one, once its trigger registry is seeded,
  * to the connection or workflow whose state names it. This runs that patched runtime, the one the engine loads, on its
  * real secret store over PGlite. Verified end to end on 2026-11-02 against a copy of a v0.2.5 store.
  */

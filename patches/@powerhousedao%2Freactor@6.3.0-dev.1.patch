@@ -1,5 +1,5 @@
 diff --git a/dist/index.js b/dist/index.js
-index e8bbe3a..ddb859a 100644
+index ebf509678c3798648c30a3de4cc305a28d5f8c43..12169fc089c8f6353e3c8f3c2106624284c1429e 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -7609,9 +7609,21 @@ function addEntry(map, entry) {
@@ -7,7 +7,7 @@ index e8bbe3a..ddb859a 100644
  	if (!existing.spec && entry.spec) existing.spec = entry.spec;
  }
 +/**
-+ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.2.3-dev.90.patch): a file path as a file
++ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.1.patch): a file path as a file
 + * URL on Windows too. Upstream builds new URL(`file://${path}`): `C:\\…` and a drive-less `\\Users\\…` both
 + * yield a URL Windows cannot import. A drive-less path takes the working folder's drive.
 + */
@@ -25,16 +25,16 @@ index e8bbe3a..ddb859a 100644
  	const moduleRef = isFile ? { filePath: source.filePath } : { packageName: specifier };
  	let moduleNs;
  	try {
-diff --git a/dist/load-spec-GiE7voqp.js b/dist/load-spec-GiE7voqp.js
-index d72d7e0..307bd85 100644
---- a/dist/load-spec-GiE7voqp.js
-+++ b/dist/load-spec-GiE7voqp.js
+diff --git a/dist/load-spec-Bdah4e1H.js b/dist/load-spec-Bdah4e1H.js
+index c6018f34fbdb9ee1d398e623f34fa7b997204480..755234c90afad5f15068a88c8ce3fb92b2e78ac6 100644
+--- a/dist/load-spec-Bdah4e1H.js
++++ b/dist/load-spec-Bdah4e1H.js
 @@ -1009,9 +1009,21 @@ var DocumentModelRegistry = class {
  //#endregion
  //#region src/executor/worker/load-spec.ts
  /** Imports `spec.module` and calls the export with `spec.initArgs`, or returns it if not a function. */
 +/**
-+ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.2.3-dev.90.patch): a file path as a file
++ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.1.patch): a file path as a file
 + * URL on Windows too. Upstream builds new URL(`file://${path}`): `C:\\…` and a drive-less `\\Users\\…` both
 + * yield a URL Windows cannot import. A drive-less path takes the working folder's drive.
 + */

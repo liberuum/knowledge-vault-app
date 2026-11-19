@@ -1,13 +1,13 @@
 diff --git a/dist/index.js b/dist/index.js
-index be12bc3..8e8a58c 100644
+index da1a7d0c6c3ee4bf9d81341753bc40d31fa63c40..38ac9bd47e8f4eb20f2b4c815f5dc72eaf106e7b 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -11148,6 +11148,38 @@ const logger$1 = childLogger(["workflow", "runtime"]);
+@@ -11175,6 +11175,38 @@ const logger$1 = childLogger(["workflow", "runtime"]);
  const DRIVE_DOCUMENT_TYPE = "powerhouse/document-drive";
  const WORKFLOW_DOCUMENT_TYPE = "powerhouse/workflow";
  const CONNECTION_DOCUMENT_TYPE = "powerhouse/connection";
 +/**
-+* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-workflow@6.2.3-dev.90.patch): secrets made before
++* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.1.patch): secrets made before
 +* the runtime bound each one to the document that owns it (6.2.3-dev.85) have no owner, and `get` refuses them to every
 +* document, so a connection set up on an older version loses every key it holds. Each such secret is given to the
 +* connection, else the workflow, whose state names it: the document it was made for. A secret no document names keeps
@@ -41,7 +41,7 @@ index be12bc3..8e8a58c 100644
  const DOCUMENT_SCOPE = "document";
  const CHILD_RELATIONSHIP = "child";
  function operationKey(op) {
-@@ -11481,6 +11513,15 @@ var WorkflowRuntimeService = class {
+@@ -11508,6 +11540,15 @@ var WorkflowRuntimeService = class {
  	secretProvider() {
  		return { get: (ref, owner) => this.secrets().then((s) => s.get(ref, owner)) };
  	}
@@ -57,7 +57,7 @@ index be12bc3..8e8a58c 100644
  	callerAddress(ctx) {
  		return (ctx ? this.host.subjectOf?.(ctx) : void 0)?.address?.toLowerCase() ?? null;
  	}
-@@ -11555,6 +11596,7 @@ var WorkflowRuntimeService = class {
+@@ -11592,6 +11633,7 @@ var WorkflowRuntimeService = class {
  		for (let attempt = 1; attempt <= SEED_ATTEMPTS; attempt += 1) try {
  			await this.seedRegistry();
  			this.seedError = void 0;

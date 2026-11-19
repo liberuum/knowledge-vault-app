@@ -1,12 +1,12 @@
 diff --git a/dist/error-info-Cr6oQACe.mjs b/dist/error-info-Cr6oQACe.mjs
-index 92b07fd..025b4f3 100644
+index 92b07fd6c4cb6909e5eac8ab63f1e9c22ebf3957..dd3806e101aa12ab6396c42836ac92377f44e34b 100644
 --- a/dist/error-info-Cr6oQACe.mjs
 +++ b/dist/error-info-Cr6oQACe.mjs
 @@ -23,6 +23,22 @@ const DEFAULT_VACUUM_FULL_MAX_DEFER_MS = 0;
  const FORCED_VACUUM_FULL_MAX_DEFER_MS = 18e5;
  const MAINTENANCE_RETRY_MS = 1e3;
  /**
-+* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-api@6.2.3-dev.90.patch): planner
++* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-api@6.3.0-dev.1.patch): planner
 +* statistics. PGlite has no autovacuum and this pass ran VACUUM without ANALYZE, so a store's tables never
 +* had statistics and Postgres planned from its defaults: on a 930 MB store the sync outbox query took 5 s
 +* per page instead of 105 ms, and the first write after a start stalled the store for minutes. Every
