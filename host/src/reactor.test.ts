@@ -22,12 +22,12 @@ vi.mock("@powerhousedao/reactor-browser", () => ({
   setPHToast: vi.fn(),
   setReactorClientModule: vi.fn(),
   setSelectedNode: vi.fn(),
-  setSelectedNodeId: vi.fn(),
   setSwitchboardUrl: vi.fn(),
   setVetraPackageManager: vi.fn(),
   StaticPackageManager: class {},
 }));
 vi.mock("./remote-client-module.js", () => ({ remoteClientModule: vi.fn(() => ({})) }));
+vi.mock("./shell/selection.js", () => ({ setSelectedNodeId: vi.fn() }));
 vi.mock("./shell/history-guard.js", () => ({ setHistoryEditorRestorer: vi.fn() }));
 vi.mock("./shell/desktop-navigation.js", () => ({ installDesktopNavigation: vi.fn(), setDriveRereader: vi.fn() }));
 vi.mock("./components/HostToasts.js", () => ({ hostToasts: { toast: vi.fn() } }));
@@ -35,6 +35,7 @@ vi.mock("./components/HostToasts.js", () => ({ hostToasts: { toast: vi.fn() } })
 const { activate, activateAfterCleanup, installReactor } = await import("./reactor.js");
 const rb = await import("@powerhousedao/reactor-browser");
 const guard = await import("./shell/history-guard.js");
+const selection = await import("./shell/selection.js");
 
 const LOCAL = "http://127.0.0.1:4201";
 const SERVER = "https://switchboard.example.org";
@@ -72,7 +73,7 @@ describe("installReactor — back and forward", () => {
     const restore = vi.mocked(guard.setHistoryEditorRestorer).mock.calls.at(-1)![0];
     restore("wf-1");
     restore(undefined);
-    expect(vi.mocked(rb.setSelectedNodeId).mock.calls).toEqual([["wf-1"], [undefined]]);
+    expect(vi.mocked(selection.setSelectedNodeId).mock.calls).toEqual([["wf-1"], [undefined]]);
     expect(rb.setSelectedNode).not.toHaveBeenCalled();
   });
 });

@@ -7,11 +7,10 @@ import {
   isGlobalSearchParam,
   isSettingsTarget,
   makeDriveSlug,
-  setSelectedDriveId,
-  setSelectedNodeId,
   targetPathname,
   type PHNavigation,
 } from "@powerhousedao/reactor-browser";
+import { setSelectedDriveId, setSelectedNodeId } from "./selection.js";
 
 /**
  * How reactor-browser opens a drive or a document here (Powerhouse 6.2.3-dev.70+).

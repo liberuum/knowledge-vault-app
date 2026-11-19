@@ -8,7 +8,6 @@ import {
   setReactorClient,
   setPHToast,
   setReactorClientModule,
-  setSelectedNodeId,
   setSwitchboardUrl,
   setVetraPackageManager,
   StaticPackageManager,
@@ -16,6 +15,7 @@ import {
 import type { DocumentModelLib } from "document-model";
 import { installDesktopNavigation, setDriveRereader } from "./shell/desktop-navigation.js";
 import { setHistoryEditorRestorer } from "./shell/history-guard.js";
+import { setSelectedNodeId } from "./shell/selection.js";
 import { hostToasts } from "./components/HostToasts.js";
 import { followVaultWrites } from "./vault-writes.js";
 import { remoteClientModule } from "./remote-client-module.js";

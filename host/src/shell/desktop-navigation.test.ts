@@ -22,8 +22,8 @@ const rb = vi.hoisted(() => {
 vi.mock("@powerhousedao/reactor-browser", () => ({
   getPHStore: () => rb.store,
   invalidateDriveNodes: rb.invalidate,
-  setSelectedDriveId: (id: string | undefined) => (rb.store.selectedDriveId = id),
-  setSelectedNodeId: (id: string | undefined) => (rb.store.selectedNodeId = id),
+  getActivePHStore: () => rb.store,
+  notifyPHStore: vi.fn(),
   findDriveBySlug: (drives: { header: { id: string; slug: string } }[] | undefined, slug: string) => drives?.find((d) => d.header.slug === slug),
   extractNodeIdFromSlug: (slug: string) => slug.split("-").at(-1),
   makeDriveSlug: (drive: { header: { slug: string } }) => drive.header.slug,
