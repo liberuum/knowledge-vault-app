@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildSample, chooseSeed, fetchFullGraph, fetchVaultGraph, forwardLinksQuery, graphEndpoint } from "./graph.js";
+import { buildSample, chooseSeed, fetchFullGraph, fetchVaultGraph, forwardLinksQuery, graphEndpoint, postGraph } from "./graph.js";
 
 const node = (id: string, status: string | null = "CANONICAL", documentType = "bai/knowledge-note") => ({ documentId: id, status, documentType });
 
 describe("graph sampling", () => {
   it("names the knowledge-graph subgraph endpoint from the engine origin", () => {
-    expect(graphEndpoint("http://127.0.0.1:4201")).toBe("http://127.0.0.1:4201/graphql/knowledgeGraph");
+    expect(graphEndpoint("http://127.0.0.1:4201")).toBe("http://127.0.0.1:4201/graphql/knowledge-graph");
   });
   it("asks for the forward links of several nodes in one aliased request", () => {
     const q = forwardLinksQuery(["a", "b"]);
@@ -83,5 +83,52 @@ describe("fetchFullGraph", () => {
     expect(g.edges).toEqual([["m1", "n1"], ["n1", "n2"]]);
     expect(g).toMatchObject({ noteCount: 2, linkCount: 2 });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("postGraph — an engine on either side of the route's rename", () => {
+  const init = { method: "POST", body: "{}" };
+  /** An engine that serves the graph subgraph on the routes in `served`, and 404 on every other path. */
+  const engine = (...served: string[]) => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (url: string) => {
+      calls.push(new URL(url).pathname);
+      const ok = served.includes(new URL(url).pathname);
+      return new Response(ok ? "{}" : "Cannot POST", { status: ok ? 200 : 404 });
+    }) as unknown as typeof fetch;
+    return { calls, fetchImpl };
+  };
+
+  it("asks the current route once when the engine serves it", async () => {
+    const { calls, fetchImpl } = engine("/graphql/knowledge-graph");
+    expect((await postGraph("http://current.test", init, fetchImpl)).status).toBe(200);
+    expect(calls).toEqual(["/graphql/knowledge-graph"]);
+  });
+  it("falls back to the legacy route on a 404, then goes there directly", async () => {
+    const { calls, fetchImpl } = engine("/graphql/knowledgeGraph");
+    expect((await postGraph("http://legacy.test", init, fetchImpl)).status).toBe(200);
+    expect((await postGraph("http://legacy.test", init, fetchImpl)).status).toBe(200);
+    expect(calls).toEqual(["/graphql/knowledge-graph", "/graphql/knowledgeGraph", "/graphql/knowledgeGraph"]);
+  });
+  it("finds the current route again once the engine is upgraded", async () => {
+    await postGraph("http://upgraded.test", init, engine("/graphql/knowledgeGraph").fetchImpl);
+    const { calls, fetchImpl } = engine("/graphql/knowledge-graph");
+    expect((await postGraph("http://upgraded.test", init, fetchImpl)).status).toBe(200);
+    await postGraph("http://upgraded.test", init, fetchImpl);
+    expect(calls).toEqual(["/graphql/knowledgeGraph", "/graphql/knowledge-graph", "/graphql/knowledge-graph"]);
+  });
+  it("returns the first answer when the engine serves neither route", async () => {
+    const { calls, fetchImpl } = engine();
+    expect((await postGraph("http://none.test", init, fetchImpl)).status).toBe(404);
+    expect(calls).toEqual(["/graphql/knowledge-graph", "/graphql/knowledgeGraph"]);
+  });
+  it("reads a vault's graph from an engine that still serves the legacy route", async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      new URL(url).pathname === "/graphql/knowledgeGraph"
+        ? new Response(JSON.stringify({ data: { nodes: [node("n1")], edges: [] } }))
+        : new Response("Cannot POST", { status: 404 }),
+    ) as unknown as typeof fetch;
+    const g = await fetchFullGraph("http://legacy-engine.test", "d1", fetchImpl);
+    expect(g.nodes.map((n) => n.id)).toEqual(["n1"]);
   });
 });

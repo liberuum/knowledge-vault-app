@@ -1,7 +1,7 @@
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sizeOf, stamp } from "./backups.js";
-import { gql } from "./reactor-gql.js";
+import { GRAPH_PATH, gql } from "./reactor-gql.js";
 
 /**
  * Spec §9 — export a vault as documents, in the drive-sync layout the vault
@@ -119,7 +119,7 @@ export async function exportVault(opts: { origin: string; driveId: string; dataD
   writeJson(join(path, "tree.json"), { nodes });
 
   // The graph's edges, once — an export without its links is not a backup, so a failure here is a failure.
-  const edges = (await gql<{ knowledgeGraphEdges: Edge[] }>(opts.origin, EDGES_QUERY, { driveId: drive.id }, fetchImpl, "/graphql/knowledgeGraph")).knowledgeGraphEdges ?? [];
+  const edges = (await gql<{ knowledgeGraphEdges: Edge[] }>(opts.origin, EDGES_QUERY, { driveId: drive.id }, fetchImpl, GRAPH_PATH)).knowledgeGraphEdges ?? [];
   writeJson(join(path, "edges.json"), edges);
   const bySource = new Map<string, Edge[]>();
   for (const e of edges) bySource.set(e.sourceDocumentId, [...(bySource.get(e.sourceDocumentId) ?? []), e]);

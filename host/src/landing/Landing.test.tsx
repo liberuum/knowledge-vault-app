@@ -293,7 +293,7 @@ describe("Landing — a protected local engine", () => {
     await waitFor(() => expect(a.fetchGraph).toHaveBeenCalled());
     const fetchImpl = (a.fetchGraph as unknown as { mock: { calls: unknown[][] } }).mock.calls[0]![3] as typeof fetch | undefined;
     expect(typeof fetchImpl).toBe("function");
-    await fetchImpl!("http://127.0.0.1:4301/graphql/knowledgeGraph", { method: "POST" });
+    await fetchImpl!("http://127.0.0.1:4301/graphql/knowledge-graph", { method: "POST" });
     expect(new Headers(spy.mock.calls[0]![1]?.headers).get("authorization")).toBe("Bearer jwt");
   });
 });

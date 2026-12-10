@@ -16,8 +16,13 @@ const NAME = arg("--name", "Research notes");
 const SIZE = arg("--size", "large");
 const now = () => new Date().toISOString();
 
+// The vault's graph subgraph: this route from knowledge-note 1.0.54-dev.65 on, `/graphql/knowledgeGraph` before.
+const GRAPH_PATH = "/graphql/knowledge-graph";
 async function gql(query, variables = {}, path = "/graphql") {
-  const res = await fetch(`${ORIGIN}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+  const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) };
+  let res = await fetch(`${ORIGIN}${path}`, init);
+  // An engine on a package before the rename answers 404 on the current route.
+  if (res.status === 404 && path === GRAPH_PATH) res = await fetch(`${ORIGIN}/graphql/knowledgeGraph`, init);
   const json = await res.json();
   if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
   return json.data;
@@ -159,7 +164,7 @@ if (rejected.length) console.warn("rejected actions on the first note:", rejecte
 // ---- 5. wait for the graph index ----
 const deadline = Date.now() + 90_000;
 for (;;) {
-  const s = (await gql(`query($d: ID!) { knowledgeGraphStats(driveId: $d) { noteCount mocCount edgeCount } }`, { d: vault.id }, "/graphql/knowledgeGraph")).knowledgeGraphStats;
+  const s = (await gql(`query($d: ID!) { knowledgeGraphStats(driveId: $d) { noteCount mocCount edgeCount } }`, { d: vault.id }, GRAPH_PATH)).knowledgeGraphStats;
   if (s.noteCount >= noteIds.length && s.edgeCount >= edges) { console.log(`indexed: ${s.noteCount} notes, ${s.mocCount} maps, ${s.edgeCount} edges`); break; }
   if (Date.now() > deadline) { console.warn(`index still catching up: ${JSON.stringify(s)}`); break; }
   await new Promise((r) => setTimeout(r, 1000));

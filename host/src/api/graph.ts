@@ -34,8 +34,37 @@ export function chooseSeed(mocs: readonly RawMoc[], recent: readonly RawNode[]):
 
 const MIN_CONNECTED = 3;
 
+/**
+ * The vault's graph subgraph. Its route is `/graphql/knowledge-graph` from knowledge-note 1.0.54-dev.65 on (the
+ * subgraph became a `Subgraph` class, whose name is its route and must be kebab-case) and was
+ * `/graphql/knowledgeGraph` before. The app talks to its own engine and to remote vaults, and they are not always on
+ * the same side of that change.
+ */
+const GRAPH_ROUTE = "/graphql/knowledge-graph";
+const LEGACY_GRAPH_ROUTE = "/graphql/knowledgeGraph";
+/** Engine origins that answered 404 on the current route and serve the legacy one. */
+const legacyOrigins = new Set<string>();
+
 export function graphEndpoint(origin: string): string {
-  return `${origin}/graphql/knowledgeGraph`;
+  return `${origin}${GRAPH_ROUTE}`;
+}
+
+/**
+ * POSTs to the graph subgraph on the route the engine serves. A 404 on one route is retried on the other and the
+ * route that answered is remembered per origin, in both directions: an engine upgraded while the app runs is found
+ * again on the current route. When neither route exists, the first answer is returned.
+ */
+export async function postGraph(origin: string, init: RequestInit, fetchImpl: typeof fetch): Promise<Response> {
+  const legacyFirst = legacyOrigins.has(origin);
+  const first = legacyFirst ? LEGACY_GRAPH_ROUTE : GRAPH_ROUTE;
+  const second = legacyFirst ? GRAPH_ROUTE : LEGACY_GRAPH_ROUTE;
+  const response = await fetchImpl(`${origin}${first}`, init);
+  if (response.status !== 404) return response;
+  const retry = await fetchImpl(`${origin}${second}`, init);
+  if (retry.status === 404) return response;
+  if (second === LEGACY_GRAPH_ROUTE) legacyOrigins.add(origin);
+  else legacyOrigins.delete(origin);
+  return retry;
 }
 
 export function forwardLinksQuery(ids: readonly string[]): string {
@@ -81,8 +110,8 @@ export function buildSample(input: {
   return { noteCount: input.stats.noteCount, linkCount: input.stats.edgeCount, mocCount: input.stats.mocCount, nodes, edges };
 }
 
-async function gql<T>(url: string, query: string, variables: Record<string, unknown>, fetchImpl: typeof fetch): Promise<T> {
-  const res = await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+async function gql<T>(origin: string, query: string, variables: Record<string, unknown>, fetchImpl: typeof fetch): Promise<T> {
+  const res = await postGraph(origin, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) }, fetchImpl);
   if (!res.ok) throw new Error(`The engine answered HTTP ${res.status}`);
   const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
   if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
@@ -96,9 +125,8 @@ export async function fetchVaultGraph(
   opts: { maxNodes: number },
   fetchImpl: typeof fetch = fetch,
 ): Promise<VaultGraphSample> {
-  const url = graphEndpoint(origin);
   const first = await gql<{ stats: Stats; mocs: RawMoc[]; recent: RawNode[] }>(
-    url,
+    origin,
     `query Vault($driveId: ID!, $limit: Int!) {
       stats: knowledgeGraphStats(driveId: $driveId) { noteCount edgeCount mocCount }
       mocs: knowledgeGraphNodesByStatus(driveId: $driveId, status: "MOC") { documentId status documentType outDegree }
@@ -110,7 +138,7 @@ export async function fetchVaultGraph(
   const seed = chooseSeed(first.mocs, first.recent);
   if (!seed || first.stats.noteCount === 0) return buildSample({ stats: first.stats, seed: null, connections: [], links: [], maxNodes: opts.maxNodes });
   const second = await gql<{ connections: RawConnection[] }>(
-    url,
+    origin,
     `query Around($driveId: ID!, $seed: String!) {
       connections: knowledgeGraphConnections(driveId: $driveId, documentId: $seed, depth: 2) { node { documentId status documentType } depth }
     }`,
@@ -127,7 +155,7 @@ export async function fetchVaultGraph(
   const ids = provisional.nodes.slice(0, LINKS_PER_SAMPLE).map((n) => n.id);
   let links: RawLink[] = [];
   if (ids.length > 0) {
-    const third = await gql<Record<string, RawLink[]>>(url, forwardLinksQuery(ids), { driveId }, fetchImpl);
+    const third = await gql<Record<string, RawLink[]>>(origin, forwardLinksQuery(ids), { driveId }, fetchImpl);
     links = Object.values(third).flat();
   }
   return buildSample({ stats: first.stats, seed, connections, links, maxNodes: opts.maxNodes });
@@ -138,7 +166,7 @@ export type FullGraph = { nodes: GraphNodeLite[]; edges: [string, string][]; not
 
 export async function fetchFullGraph(origin: string, driveId: string, fetchImpl: typeof fetch = fetch): Promise<FullGraph> {
   const data = await gql<{ nodes: RawNode[]; edges: RawLink[] }>(
-    graphEndpoint(origin),
+    origin,
     `query Full($driveId: ID!) {
       nodes: knowledgeGraphNodes(driveId: $driveId) { documentId status documentType }
       edges: knowledgeGraphEdges(driveId: $driveId) { sourceDocumentId targetDocumentId linkType }

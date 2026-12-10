@@ -34,7 +34,7 @@ function fakeReactor() {
     const body = JSON.parse(String(init?.body)) as { query: string; variables: Record<string, unknown> };
     calls.push({ url: u, query: body.query, variables: body.variables });
     if (body.query.includes("knowledgeGraphEdges")) {
-      expect(u).toBe(`${ORIGIN}/graphql/knowledgeGraph`);
+      expect(u).toBe(`${ORIGIN}/graphql/knowledge-graph`);
       return { ok: true, json: async () => ({ data: { knowledgeGraphEdges: edges } }) };
     }
     if (body.query.includes("document(idOrSlug")) {

@@ -40,7 +40,7 @@ const values: PlaceholderValues = {
   "{{NOW}}": "2026-10-07T10:00:00.000Z",
 };
 
-import { fakeReactor } from "./reactor-gql.test.js";
+import { fakeReactor } from "./reactor-gql.fake.js";
 
 describe("fillPlaceholders", () => {
   it("fills every placeholder, leaves the runtime's own expressions alone, and refuses an unknown one", () => {

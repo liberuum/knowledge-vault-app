@@ -3,9 +3,38 @@ import { randomUUID } from "node:crypto";
 /** The reactor's `ActionInput` (spec §4.5: template replay goes through `execute`). */
 export type ActionInput = { id: string; type: string; timestampUtcMs: string; input: unknown; scope: "global" };
 
-/** One GraphQL request; `path` selects the endpoint (the reactor at `/graphql`, the vault's graph subgraph at `/graphql/knowledgeGraph`). */
+/**
+ * The vault's graph subgraph. Its route is `/graphql/knowledge-graph` from knowledge-note 1.0.54-dev.65 on (the
+ * subgraph became a `Subgraph` class, whose name is its route and must be kebab-case) and was
+ * `/graphql/knowledgeGraph` before.
+ */
+export const GRAPH_PATH = "/graphql/knowledge-graph";
+const LEGACY_GRAPH_PATH = "/graphql/knowledgeGraph";
+/** Engine origins that answered 404 on the current graph route and serve the legacy one. */
+const legacyGraphOrigins = new Set<string>();
+
+/**
+ * POSTs to `path`. For the graph subgraph, a 404 on one route is retried on the other and the route that answered is
+ * remembered per origin, in both directions, so an engine on either side of the rename is served. When neither route
+ * exists, the first answer is returned.
+ */
+async function post(origin: string, path: string, init: RequestInit, fetchImpl: typeof fetch): Promise<Response> {
+  if (path !== GRAPH_PATH) return fetchImpl(`${origin}${path}`, init);
+  const legacyFirst = legacyGraphOrigins.has(origin);
+  const first = legacyFirst ? LEGACY_GRAPH_PATH : GRAPH_PATH;
+  const second = legacyFirst ? GRAPH_PATH : LEGACY_GRAPH_PATH;
+  const response = await fetchImpl(`${origin}${first}`, init);
+  if (response.status !== 404) return response;
+  const retry = await fetchImpl(`${origin}${second}`, init);
+  if (retry.status === 404) return response;
+  if (second === LEGACY_GRAPH_PATH) legacyGraphOrigins.add(origin);
+  else legacyGraphOrigins.delete(origin);
+  return retry;
+}
+
+/** One GraphQL request; `path` selects the endpoint (the reactor at `/graphql`, the vault's graph subgraph at `GRAPH_PATH`). */
 export async function gql<T>(origin: string, query: string, variables: Record<string, unknown>, fetchImpl: typeof fetch, path = "/graphql"): Promise<T> {
-  const res = await fetchImpl(`${origin}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+  const res = await post(origin, path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) }, fetchImpl);
   if (!res.ok) {
     // A query the engine cannot run (a field it lacks: `workflowRuntime` while another holder's lease
     // runs out) comes back as HTTP 400 with the reason in the body. Keep the reason.
@@ -38,8 +67,20 @@ export async function createDocument(origin: string, documentType: string, name:
   return id;
 }
 
+/** The last timestamp given to an action, so no two actions this process sends share one. */
+let lastStamp = 0;
+
+/**
+ * Actions for one write, each stamped at least a millisecond after the one before. The reactor applies a batch in
+ * timestamp order (6.3.0-dev.1), and actions sharing a timestamp ran in an arbitrary order: a template's ADD_EDGE
+ * before the ADD_STEP it points at ("Edge target step not found").
+ */
 export function toActions(ops: ReadonlyArray<{ type: string; input: unknown }>, now: () => string = () => new Date().toISOString()): ActionInput[] {
-  return ops.map((o) => ({ id: randomUUID(), type: o.type, timestampUtcMs: now(), input: o.input, scope: "global" }));
+  return ops.map((o) => {
+    const asked = Date.parse(now());
+    lastStamp = Math.max(Number.isNaN(asked) ? Date.now() : asked, lastStamp + 1);
+    return { id: randomUUID(), type: o.type, timestampUtcMs: new Date(lastStamp).toISOString(), input: o.input, scope: "global" };
+  });
 }
 
 type OperationItem = { index: number; error: string | null; action: { id: string; type: string } };
