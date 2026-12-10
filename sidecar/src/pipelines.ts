@@ -113,7 +113,7 @@ export type PipelineManagerDeps = {
   now?: () => string;
   /**
    * How long the start-up secrets check waits for the runtime to seed its trigger registry, after which the engine has
-   * given its secrets an owner (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.1.patch), and how long between
+   * given its secrets an owner (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.20.patch), and how long between
    * looks. Tests set them to 0.
    */
   seedWaitMs?: number;

@@ -7,7 +7,7 @@ index da1a7d0c6c3ee4bf9d81341753bc40d31fa63c40..38ac9bd47e8f4eb20f2b4c815f5dc72e
  const WORKFLOW_DOCUMENT_TYPE = "powerhouse/workflow";
  const CONNECTION_DOCUMENT_TYPE = "powerhouse/connection";
 +/**
-+* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.1.patch): secrets made before
++* Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.20.patch): secrets made before
 +* the runtime bound each one to the document that owns it (6.2.3-dev.85) have no owner, and `get` refuses them to every
 +* document, so a connection set up on an older version loses every key it holds. Each such secret is given to the
 +* connection, else the workflow, whose state names it: the document it was made for. A secret no document names keeps

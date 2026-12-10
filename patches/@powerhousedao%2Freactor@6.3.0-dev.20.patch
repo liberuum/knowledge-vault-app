@@ -7,7 +7,7 @@ index ebf509678c3798648c30a3de4cc305a28d5f8c43..12169fc089c8f6353e3c8f3c21066242
  	if (!existing.spec && entry.spec) existing.spec = entry.spec;
  }
 +/**
-+ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.1.patch): a file path as a file
++ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.20.patch): a file path as a file
 + * URL on Windows too. Upstream builds new URL(`file://${path}`): `C:\\…` and a drive-less `\\Users\\…` both
 + * yield a URL Windows cannot import. A drive-less path takes the working folder's drive.
 + */
@@ -34,7 +34,7 @@ index c6018f34fbdb9ee1d398e623f34fa7b997204480..755234c90afad5f15068a88c8ce3fb92
  //#region src/executor/worker/load-spec.ts
  /** Imports `spec.module` and calls the export with `spec.initArgs`, or returns it if not a function. */
 +/**
-+ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.1.patch): a file path as a file
++ * Patched by knowledge-vault-app (patches/@powerhousedao%2Freactor@6.3.0-dev.20.patch): a file path as a file
 + * URL on Windows too. Upstream builds new URL(`file://${path}`): `C:\\…` and a drive-less `\\Users\\…` both
 + * yield a URL Windows cannot import. A drive-less path takes the working folder's drive.
 + */
