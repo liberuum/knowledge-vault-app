@@ -25,11 +25,11 @@ function freePort(): Promise<number> {
   });
 }
 type Engine = { proc: ChildProcess; events: Promise<Record<string, unknown>[]>; exit: Promise<number | null>; waitFor: (event: string, ms: number) => Promise<Record<string, unknown>> };
-async function startEngine(dataDir: string): Promise<Engine> {
+async function startEngine(dataDir: string, extraEnv: Record<string, string> = {}): Promise<Engine> {
   const [port, controlPort] = await Promise.all([freePort(), freePort()]);
   const proc = spawn(process.execPath, ["dist/main.js"], {
     cwd: SIDECAR,
-    env: { ...process.env, KV_DATA_DIR: dataDir, KV_PORT: String(port), KV_CONTROL_PORT: String(controlPort), KV_CONTROL_TOKEN: "t", KV_HOST_ORIGIN: "http://127.0.0.1:4200", KV_STDIN_STOP: "1", KV_APP_VERSION: "0.0.0-test" },
+    env: { ...process.env, KV_DATA_DIR: dataDir, KV_PORT: String(port), KV_CONTROL_PORT: String(controlPort), KV_CONTROL_TOKEN: "t", KV_HOST_ORIGIN: "http://127.0.0.1:4200", KV_STDIN_STOP: "1", KV_APP_VERSION: "0.0.0-test", ...extraEnv },
     stdio: ["pipe", "pipe", "pipe"],
   });
   const seen: Record<string, unknown>[] = [];
@@ -70,7 +70,8 @@ function store(config: Record<string, unknown>): string {
   return d;
 }
 
-describe("the engine binary: store guard and lock", () => {
+// Concurrent: each case starts its own engines on its own store and ports, and most of a case is waiting for one.
+describe.concurrent("the engine binary: store guard and lock", () => {
   beforeAll(() => {
     execSync("bun run build", { cwd: SIDECAR, stdio: "ignore" });
   }, 120_000);
@@ -90,7 +91,9 @@ describe("the engine binary: store guard and lock", () => {
     const first = await startEngine(d);
     await first.waitFor("ready", 55_000);
     try {
-      const second = await startEngine(d);
+      // A start waits 30 s for the holder to finish stopping before it gives up (engine-lock.ts). This holder is
+      // staying, and the wait itself has its own test (engine-lock.test.ts): one second of it is enough here.
+      const second = await startEngine(d, { KV_LOCK_WAIT_MS: "1000" });
       expect(await second.exit).toBe(78);
       expect((await second.events).find((x) => x.event === "fatal")).toMatchObject({ reason: "store-in-use" });
     } finally {

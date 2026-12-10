@@ -29,6 +29,13 @@ describe("readSidecarConfig", () => {
     });
     expect(readSidecarConfig({ ...base, KV_REGISTRY_URL: "https://registry.vetra.io" }).registryUrl).toBe("https://registry.vetra.io");
   });
+  it("reads how long to wait for a stopping engine, and leaves the lock's own wait when it is not set", () => {
+    expect(readSidecarConfig(base).lockWaitMs).toBeUndefined();
+    expect(readSidecarConfig({ ...base, KV_LOCK_WAIT_MS: "1000" }).lockWaitMs).toBe(1000);
+    expect(readSidecarConfig({ ...base, KV_LOCK_WAIT_MS: "0" }).lockWaitMs).toBe(0);
+    for (const bad of ["soon", "-1", "1.5"]) expect(() => readSidecarConfig({ ...base, KV_LOCK_WAIT_MS: bad })).toThrow("KV_LOCK_WAIT_MS");
+  });
+
   it("refuses to start without a data dir or token", () => {
     expect(() => readSidecarConfig({ ...base, KV_DATA_DIR: "" })).toThrow(/KV_DATA_DIR/);
     expect(() => readSidecarConfig({ ...base, KV_CONTROL_TOKEN: undefined })).toThrow(/KV_CONTROL_TOKEN/);

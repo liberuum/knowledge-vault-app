@@ -12,6 +12,12 @@ export type SidecarConfig = {
   logLevel: string;
   /** The Powerhouse registry Workflow Studio lists and installs pieces from; empty (the default) when off. */
   registryUrl: string;
+  /**
+   * How long a start waits for an engine that holds the data folder to finish stopping, before it is refused
+   * (engine-lock.ts). Unset, the lock's own 30 s. KV_LOCK_WAIT_MS exists for the process tests: with it, checking
+   * that a second engine is refused does not take half a minute.
+   */
+  lockWaitMs?: number;
 };
 
 /**
@@ -38,11 +44,19 @@ function port(env: Env, key: string, fallback: number): number {
   if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`${key} must be a port, got "${raw}"`);
   return n;
 }
+function milliseconds(env: Env, key: string): number | undefined {
+  const raw = env[key];
+  if (!raw) return undefined;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`${key} must be a whole number of milliseconds, got "${raw}"`);
+  return n;
+}
 
 export function readSidecarConfig(env: Env): SidecarConfig {
   const isProtected = env.KV_PROTECTED === "1";
   const adminAddress = env.KV_ADMIN_ADDRESS || undefined;
   if (isProtected && !adminAddress) throw new Error("KV_ADMIN_ADDRESS is required when KV_PROTECTED=1");
+  const lockWaitMs = milliseconds(env, "KV_LOCK_WAIT_MS");
   return {
     dataDir: required(env, "KV_DATA_DIR"),
     port: port(env, "KV_PORT", 4201),
@@ -54,6 +68,7 @@ export function readSidecarConfig(env: Env): SidecarConfig {
     appVersion: env.KV_APP_VERSION || "dev",
     logLevel: env.KV_LOG_LEVEL || "info",
     registryUrl: env.KV_REGISTRY_URL ?? "",
+    ...(lockWaitMs === undefined ? {} : { lockWaitMs }),
   };
 }
 

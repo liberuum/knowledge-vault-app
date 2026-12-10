@@ -130,6 +130,7 @@ async function main(): Promise<void> {
   let releaseLock: () => void;
   try {
     releaseLock = await acquireEngineLockWaiting(cfg.dataDir, process.pid, {
+      waitMs: cfg.lockWaitMs,
       onWait: (holder) => console.log(`[sidecar] waiting for the previous engine (pid ${holder}) to finish stopping`),
     });
   } catch (error) {
