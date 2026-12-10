@@ -33,7 +33,7 @@ test("the vault chat answers through the app's model, with no connect form", asy
 
   await skipSetupGuide(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Vaults" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vaults", exact: true })).toBeVisible();
   await createVaultOnLanding(page, "Gateway vault");
 
   // The vault sidebar's chat place (labelled "Ask"); its id stays whatever the label says.

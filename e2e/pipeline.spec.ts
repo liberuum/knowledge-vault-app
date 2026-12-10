@@ -49,7 +49,7 @@ test("pipeline: template instantiated per vault, a queued source runs, a failed 
 
     // A vault created now gets its pipeline: the chip in its app bar says processing is ready.
     await page.goto("/#/");
-    await expect(page.getByRole("heading", { name: "Vaults" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vaults", exact: true })).toBeVisible();
     // Either the first-run form is already there or the list has loaded and "Add vault" opens it.
     const newVault = page.getByRole("button", { name: "Add vault" });
     const nameBox = page.getByRole("textbox", { name: "Name", exact: true });

@@ -9,7 +9,7 @@ test("create a vault on the landing and open the Knowledge Vault app against the
   page.on("request", (r) => { const u = r.url(); if (/^(?:https?|wss?):/.test(u) && !allowed.test(u)) foreign.push(u); });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Vaults" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vaults", exact: true })).toBeVisible();
   // Dark by default, with the vault app's own tokens (spec §5.7): --bai-bg of the Mocha theme is #1e1e2e.
   expect(await page.evaluate(() => document.documentElement.dataset.baiTheme)).toBe("dark");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(30, 30, 46)");

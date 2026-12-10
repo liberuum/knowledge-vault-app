@@ -5,7 +5,7 @@ import { createVaultOnLanding, skipSetupGuide } from "./fixtures/landing.js";
 test("launcher: full view inside a vault, rename from the ⋯ menu, Settings sections, Workflow Studio reachable, typed delete", async ({ page, request }) => {
   await skipSetupGuide(request);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Vaults" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vaults", exact: true })).toBeVisible();
   await createVaultOnLanding(page, "Launcher vault");
 
   // Creating opens the vault. Inside, the landing's chrome is gone; the app bar is the only landmark.
