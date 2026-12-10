@@ -124,7 +124,9 @@ export function WorkspaceScreen(props: {
         // which reactor-browser drops only after a write it made itself. Every vault write goes to
         // the engine, so a changed drive drops it here: otherwise a new document is selected and
         // nothing opens (a source added from Paste text, 0.2.6).
-        if (state.selected) invalidateDriveNodes(withMeta.header.id);
+        // On opening too: the index outlives the screen, and the engine writes while it is closed (a vault's
+        // pipeline and its connection, made during setup, were missing from Workflow Studio opened before them).
+        invalidateDriveNodes(withMeta.header.id);
         if (!state.selected) {
           state.selected = true;
           setSelectedDrive(withMeta); // the object: a string argument is taken as a slug

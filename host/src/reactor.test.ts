@@ -8,7 +8,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const slots = vi.hoisted(() => ({ client: vi.fn(), cache: vi.fn() }));
-vi.mock("@powerhousedao/reactor-browser", () => ({
+vi.mock("@powerhousedao/reactor-browser", async (importOriginal) => ({
+  // The real one: the directory handed to the stack is checked for what it lists.
+  createSwitchboardDirectory: (await importOriginal<typeof import("@powerhousedao/reactor-browser")>()).createSwitchboardDirectory,
+  setSwitchboards: vi.fn(),
   DocumentCache: class {
     constructor(readonly client: unknown) {}
   },
@@ -78,3 +81,11 @@ describe("installReactor — back and forward", () => {
   });
 });
 
+
+describe("activate — the switchboard directory (6.3)", () => {
+  it("names the active engine as the one switchboard, so Workflow Studio can pick its runtime", () => {
+    activate({ origin: LOCAL });
+    const directory = vi.mocked(rb.setSwitchboards).mock.lastCall?.[0];
+    expect(directory?.list()).toEqual([{ name: "engine", base: LOCAL, graphqlUrl: `${LOCAL}/graphql`, via: "backend", workflows: "unknown" }]);
+  });
+});

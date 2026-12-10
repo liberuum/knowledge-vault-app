@@ -9,6 +9,8 @@ import {
   setPHToast,
   setReactorClientModule,
   setSwitchboardUrl,
+  setSwitchboards,
+  createSwitchboardDirectory,
   setVetraPackageManager,
   StaticPackageManager,
 } from "@powerhousedao/reactor-browser";
@@ -80,6 +82,9 @@ export function activate(target: Target): GraphQLReactorClient {
   // that, from the default drives URL — never from the Switchboard URL. There is no sync
   // manager here, so the default drives URL names the active engine.
   setDefaultDrivesUrl(`${target.origin}/d/workflows`);
+  // Since 6.3 Workflow Studio and the AI hooks pick their switchboard from a directory, and refuse to guess
+  // without one ("This app provides no switchboard directory"). The active engine is the only entry.
+  setSwitchboards(createSwitchboardDirectory({ remoteBackends: [{ name: "engine", url: `${target.origin}/d/workflows` }] }));
   return client;
 }
 
