@@ -19,7 +19,7 @@
         "@fontsource-variable/source-serif-4": "5.3.0",
         "@powerhousedao/connect": "6.3.0-dev.20",
         "@powerhousedao/design-system": "6.3.0-dev.20",
-        "@powerhousedao/knowledge-note": "1.0.54-dev.67",
+        "@powerhousedao/knowledge-note": "1.0.54-dev.68",
         "@powerhousedao/reactor-browser": "6.3.0-dev.20",
         "@powerhousedao/workflow": "6.3.0-dev.20",
         "@tauri-apps/api": "^2.12.4",
@@ -43,7 +43,7 @@
       "name": "@knowledge-vault-app/sidecar",
       "dependencies": {
         "@electric-sql/pglite": "0.3.15",
-        "@powerhousedao/knowledge-note": "1.0.54-dev.67",
+        "@powerhousedao/knowledge-note": "1.0.54-dev.68",
         "@powerhousedao/knowledge-vault-assets": "1.0.0",
         "@powerhousedao/switchboard": "6.3.0-dev.20",
         "@powerhousedao/workflow": "6.3.0-dev.20",
@@ -61,6 +61,7 @@
   "patchedDependencies": {
     "@powerhousedao/reactor-workflow@6.3.0-dev.20": "patches/@powerhousedao%2Freactor-workflow@6.3.0-dev.20.patch",
     "@powerhousedao/reactor-api@6.3.0-dev.20": "patches/@powerhousedao%2Freactor-api@6.3.0-dev.20.patch",
+    "@powerhousedao/workflow@6.3.0-dev.20": "patches/@powerhousedao%2Fworkflow@6.3.0-dev.20.patch",
     "@powerhousedao/reactor@6.3.0-dev.20": "patches/@powerhousedao%2Freactor@6.3.0-dev.20.patch",
   },
   "packages": {
@@ -778,7 +779,7 @@
 
     "@powerhousedao/host-core": ["@powerhousedao/host-core@6.3.0-dev.20", "https://registry.vetra.io/@powerhousedao/host-core/-/host-core-6.3.0-dev.20.tgz", { "dependencies": { "@powerhousedao/shared": "6.3.0-dev.20", "zod": "^4.5.4" } }, "sha512-oE+gGmBAJsRzwtbzO2yw10+ZJOIKIFljDZhbKJeoBy94a6T+0+N0ZhyZIw9bS8xZBzY3r4icgSVsrySD06FzeA=="],
 
-    "@powerhousedao/knowledge-note": ["@powerhousedao/knowledge-note@1.0.54-dev.67", "https://registry.vetra.io/@powerhousedao/knowledge-note/-/knowledge-note-1.0.54-dev.67.tgz", { "dependencies": { "@huggingface/transformers": "^4.0.1", "@noble/hashes": "^2.4.0", "@powerhousedao/reactor-attachments": "6.3.0-dev.20", "pdfjs-dist": "^6.3.289", "sharp": "^0.35.4" }, "peerDependencies": { "@powerhousedao/knowledge-vault-assets": "1.0.0", "@powerhousedao/reactor-api": "6.3.0-dev.20", "@powerhousedao/reactor-browser": "6.3.0-dev.20", "docling.rs-wasm": "2.46.3", "document-model": "6.3.0-dev.20", "graphql": "^16", "graphql-tag": "^2", "react": "^19", "react-dom": "^19", "zod": "^4" }, "optionalPeers": ["@powerhousedao/knowledge-vault-assets", "docling.rs-wasm"] }, "sha512-D974uSZGKc4V5Yaj2S3xY4cXik54MTv6HRDenFJm28ZZJSfx56MYEMqKfSMOLiTqHVPNmwvGI0d7yzTCs3h28g=="],
+    "@powerhousedao/knowledge-note": ["@powerhousedao/knowledge-note@1.0.54-dev.68", "https://registry.vetra.io/@powerhousedao/knowledge-note/-/knowledge-note-1.0.54-dev.68.tgz", { "dependencies": { "@huggingface/transformers": "^4.0.1", "@noble/hashes": "^2.4.0", "@powerhousedao/reactor-attachments": "6.3.0-dev.20", "pdfjs-dist": "^6.3.289", "sharp": "^0.35.4" }, "peerDependencies": { "@powerhousedao/knowledge-vault-assets": "1.0.0", "@powerhousedao/reactor-api": "6.3.0-dev.20", "@powerhousedao/reactor-browser": "6.3.0-dev.20", "docling.rs-wasm": "2.46.3", "document-model": "6.3.0-dev.20", "graphql": "^16", "graphql-tag": "^2", "react": "^19", "react-dom": "^19", "zod": "^4" }, "optionalPeers": ["@powerhousedao/knowledge-vault-assets", "docling.rs-wasm"] }, "sha512-IGen/3etGb6yl0iFpF91m+yq0HAkGC9NYRnKJ/9ls/7XNaYlXQjhNYKaP89m3cTBPbbPHjPc0rXpA5Mis490tw=="],
 
     "@powerhousedao/knowledge-vault-assets": ["@powerhousedao/knowledge-vault-assets@1.0.0", "https://registry.vetra.io/@powerhousedao/knowledge-vault-assets/-/knowledge-vault-assets-1.0.0.tgz", {}, "sha512-JRdG1vtS0FWvMIjihwatkhRIt166vjebj+T6AUhbE9Ej+t1rvU7BD/jyJSfnSH1i3e2pSxSVagc8yRzd9AVMBQ=="],
 

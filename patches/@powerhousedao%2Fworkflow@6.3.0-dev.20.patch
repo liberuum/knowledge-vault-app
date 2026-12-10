@@ -1,0 +1,35 @@
+diff --git a/dist/browser/editor-DYjoPfta.js b/dist/browser/editor-DYjoPfta.js
+index 4e1348711b434f82d1e52180f858a12266a414ea..19ce7253f5d8e94b7eec1c9ff2ae9e157b49d2df 100644
+--- a/dist/browser/editor-DYjoPfta.js
++++ b/dist/browser/editor-DYjoPfta.js
+@@ -4292,6 +4292,12 @@ function WorkflowCanvas({ model, callbacks, onSelect }) {
+ }
+ //#endregion
+ //#region editors/workflow-editor/ui/WorkflowEditorApp.tsx
++/**
++* Patched by knowledge-vault-app (patches/@powerhousedao%2Fworkflow@6.3.0-dev.20.patch): the name and description
++* inputs are keyed by their values, so they remount when the document changes them. A workflow with no name and no
++* description gave both the key "", and React warned "Encountered two children with the same key" on every render
++* (23 times in the Workflow Studio spec). Each key now names its input.
++*/
+ function WorkflowEditorApp(props) {
+ 	const { model, callbacks } = props;
+ 	const [selectedId, setSelectedId] = useSelectedBlock();
+@@ -4354,7 +4360,7 @@ function WorkflowEditorApp(props) {
+ 							const name = event.target.value.trim();
+ 							if (name && name !== model.name) callbacks.setName(name);
+ 						}
+-					}, model.name),
++					}, `name:${model.name}`),
+ 					/* @__PURE__ */ jsxs("span", {
+ 						className: "text-xs tabular-nums text-muted-foreground",
+ 						children: ["v", model.version]
+@@ -4372,7 +4378,7 @@ function WorkflowEditorApp(props) {
+ 							const description = event.target.value.trim();
+ 							if (description !== (model.description ?? "")) callbacks.setDescription(description);
+ 						}
+-					}, model.description ?? ""),
++					}, `description:${model.description ?? ""}`),
+ 					/* @__PURE__ */ jsx(PublishState, { model }),
+ 					/* @__PURE__ */ jsx(PublishedMissingNote, { missing: publishedMissing }),
+ 					/* @__PURE__ */ jsx(ReactorDenialNote, { denial }),
