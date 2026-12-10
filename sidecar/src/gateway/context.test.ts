@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { catalogContextOf, localContextProbe } from "./context.js";
+import { MODEL_SNAPSHOT } from "../model-knowledge.data.js";
+
+/**
+ * A Gemini model the shipped catalog describes as taking JSON output, by the name Google's own API gives it. Read
+ * from the catalog, not written here: the catalog is refreshed for every release and models leave it
+ * (gemini-2.5-flash did in December 2026, and took this test with it).
+ */
+function geminiInCatalog(): string {
+  type Listed = { id: string; context_length?: number; supported_parameters?: string[] };
+  const found = (MODEL_SNAPSHOT as readonly Listed[]).find(
+    (m) => /^google\/gemini-[^:]+$/.test(m.id) && (m.context_length ?? 0) > 64_000 && (m.supported_parameters ?? []).includes("response_format"),
+  );
+  if (!found) throw new Error("the model catalog lists no Gemini model with JSON output");
+  return found.id.slice("google/".length);
+}
 
 /** A llama.cpp server on 8084: its model, and the context its slot runs with. */
 const llamaCpp = (calls: string[]) =>
@@ -37,8 +52,9 @@ describe("the context a model on this computer runs with", () => {
 describe("the context the model catalog lists", () => {
   it("is a positive number for a model it knows, and null for one it does not", () => {
     const google = "https://generativelanguage.googleapis.com/v1beta/openai";
-    expect(catalogContextOf(google, "gemini-2.5-flash")).toBeGreaterThan(64_000);
+    const gemini = geminiInCatalog();
+    expect(catalogContextOf(google, gemini)).toBeGreaterThan(64_000);
     expect(catalogContextOf(google, "no-such-model-anywhere")).toBeNull();
-    expect(catalogContextOf("http://127.0.0.1:8084/v1", "gemini-2.5-flash")).toBeNull();
+    expect(catalogContextOf("http://127.0.0.1:8084/v1", gemini)).toBeNull();
   });
 });
